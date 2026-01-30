@@ -189,6 +189,7 @@ public class BudgetController implements BudgetDialogListener {
             scroll.setBorder(BorderFactory.createEmptyBorder());
             scroll.getViewport().setBackground(Color.WHITE);
             scroll.setOpaque(false);
+            scroll.getVerticalScrollBar().setUnitIncrement(16);
             section.add(scroll, "grow, push");
 
             contentPanel.add(section, "grow, push");

@@ -143,9 +143,19 @@ public class MainFrame extends JFrame {
     public void showCard(String name) {
         cardLayout.show(cards, name);
         updateSidebarSelection(name);
+
+        // Always refresh dashboard as it is safe and provides summary
         dashboardView.onShown();
-        transactionsView.onShown();
-        budgetView.onShown();
+
+        switch (name) {
+            case "Transactions":
+                transactionsView.onShown();
+                break;
+            case "Budget":
+                budgetView.onShown();
+                break;
+            // Dashboard is already refreshed above
+        }
     }
 
     public void refreshDashboard() {

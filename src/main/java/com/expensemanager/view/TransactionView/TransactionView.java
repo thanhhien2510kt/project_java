@@ -75,10 +75,29 @@ public class TransactionView extends JPanel {
     }
 
     private JComponent createSearchRow() {
-        JPanel row = new JPanel(new MigLayout("fillx, insets 10 0 10 0", "[grow]", "[]"));
+        JPanel row = new JPanel(new MigLayout("fillx, insets 10 0 10 0", "[grow][100!]", "[]"));
         row.setOpaque(false);
         row.add(createSearchField(), "growx");
+
+        JButton resetBtn = StyledComponents.createPrimaryFunctionButton("Reset", 100);
+        resetBtn.setPreferredSize(new Dimension(100, 50));
+        resetBtn.addActionListener(e -> resetFilters());
+        row.add(resetBtn, "growy");
+
         return row;
+    }
+
+    private void resetFilters() {
+        searchField.setText("");
+        if (categoryCombo.getItemCount() > 0)
+            categoryCombo.setSelectedIndex(0);
+        if (walletCombo.getItemCount() > 0)
+            walletCombo.setSelectedIndex(0);
+        if (sortCombo.getItemCount() > 0)
+            sortCombo.setSelectedIndex(0);
+        fromDateField.clear();
+        toDateField.clear();
+        refresh();
     }
 
     private JComponent createFilterCard() {

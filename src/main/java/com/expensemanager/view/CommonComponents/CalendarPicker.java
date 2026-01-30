@@ -126,6 +126,12 @@ public class CalendarPicker extends JPanel {
         popup.show(this, 0, getHeight());
     }
 
+    private boolean disableFuture = false;
+
+    public void setDisableFuture(boolean disableFuture) {
+        this.disableFuture = disableFuture;
+    }
+
     private JPanel createCalendarPanel(JPopupMenu popup) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBackground(Color.WHITE);
@@ -171,6 +177,14 @@ public class CalendarPicker extends JPanel {
             int selectedMonth = selectedCal.get(Calendar.MONTH);
             int selectedDay = selectedCal.get(Calendar.DAY_OF_MONTH);
 
+            // Get current date for comparison
+            Calendar todayCal = Calendar.getInstance();
+            todayCal.set(Calendar.HOUR_OF_DAY, 0);
+            todayCal.set(Calendar.MINUTE, 0);
+            todayCal.set(Calendar.SECOND, 0);
+            todayCal.set(Calendar.MILLISECOND, 0);
+            Date today = todayCal.getTime();
+
             for (int i = 0; i < firstDayOfWeek; i++) {
                 bodyPanelRef[0].add(new JLabel());
             }
@@ -180,16 +194,33 @@ public class CalendarPicker extends JPanel {
                 boolean isSelected = (currentYear[0] == selectedYear &&
                         currentMonth[0] == selectedMonth &&
                         day == selectedDay);
-                JButton dayBtn = createDayButton(String.valueOf(day), isSelected);
-                dayBtn.addActionListener(e -> {
-                    Calendar newCal = Calendar.getInstance();
-                    newCal.set(currentYear[0], currentMonth[0], dayValue);
-                    setDate(newCal.getTime());
-                    popup.setVisible(false);
-                    if (onDateSelected != null) {
-                        onDateSelected.accept(selectedDate);
+
+                // Check if date is in future
+                boolean isFuture = false;
+                if (disableFuture) {
+                    Calendar checkCal = Calendar.getInstance();
+                    checkCal.set(currentYear[0], currentMonth[0], day, 0, 0, 0);
+                    checkCal.set(Calendar.MILLISECOND, 0);
+                    if (checkCal.getTime().after(today)) {
+                        isFuture = true;
                     }
-                });
+                }
+
+                JButton dayBtn = createDayButton(String.valueOf(day), isSelected, isFuture);
+
+                if (!isFuture) {
+                    dayBtn.addActionListener(e -> {
+                        Calendar newCal = Calendar.getInstance();
+                        newCal.set(currentYear[0], currentMonth[0], dayValue);
+                        popup.setVisible(false); // Hide first to prevent obscuring any dialogs triggered by listener
+                        setDate(newCal.getTime());
+                        if (onDateSelected != null) {
+                            onDateSelected.accept(selectedDate);
+                        }
+                    });
+                } else {
+                    dayBtn.setEnabled(false);
+                }
                 bodyPanelRef[0].add(dayBtn);
             }
 
@@ -233,14 +264,18 @@ public class CalendarPicker extends JPanel {
         return panel;
     }
 
-    private JButton createDayButton(String text, boolean isSelected) {
+    private JButton createDayButton(String text, boolean isSelected, boolean isFuture) {
         JButton btn = new JButton(text) {
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-                if (isSelected || getModel().isRollover()) {
+                if (!isEnabled()) {
+                    g2.setColor(Color.WHITE);
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 5, 5);
+                    g2.setColor(new Color(0xD1D5DB)); // Gray text for disabled
+                } else if (isSelected || getModel().isRollover()) {
                     g2.setColor(isSelected ? SELECTED_BG : HOVER_BG);
                     g2.fillRoundRect(0, 0, getWidth(), getHeight(), 5, 5);
                     g2.setColor(isSelected ? Color.WHITE : Color.BLACK);
@@ -263,7 +298,7 @@ public class CalendarPicker extends JPanel {
         btn.setFocusPainted(false);
         btn.setPreferredSize(new Dimension(35, 35));
         btn.setFont(btn.getFont().deriveFont(Font.PLAIN, 12f));
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btn.setCursor(new Cursor(isFuture ? Cursor.DEFAULT_CURSOR : Cursor.HAND_CURSOR));
         return btn;
     }
 

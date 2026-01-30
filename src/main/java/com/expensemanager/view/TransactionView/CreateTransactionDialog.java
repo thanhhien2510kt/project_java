@@ -87,6 +87,7 @@ public class CreateTransactionDialog extends JDialog {
         dateTimePanel.setOpaque(false);
 
         datePicker = new CalendarPicker("mm/dd/yyyy");
+        datePicker.setDisableFuture(true);
         timePicker = new TimePicker("hh:mm a");
 
         datePicker.setDate(new Date());
@@ -142,6 +143,7 @@ public class CreateTransactionDialog extends JDialog {
         JScrollPane scrollPane = new JScrollPane(form);
         scrollPane.setBorder(null);
         scrollPane.getViewport().setBackground(Color.WHITE);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(scrollPane, BorderLayout.CENTER);
 
         expenseBtn.setSelected(true);

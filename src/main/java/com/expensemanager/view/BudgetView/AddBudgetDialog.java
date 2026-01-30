@@ -123,7 +123,7 @@ public class AddBudgetDialog extends JDialog {
             return;
         }
         if (amount <= 0 || amount > 500_000_000L) {
-            JOptionPane.showMessageDialog(this, "Amount must be 1..500.000.000.");
+            JOptionPane.showMessageDialog(this, "Amount cannot exceed 500.000.000.");
             return;
         }
 
