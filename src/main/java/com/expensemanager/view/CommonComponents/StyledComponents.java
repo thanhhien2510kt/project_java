@@ -371,6 +371,28 @@ public final class StyledComponents {
         return new ImageIcon(img);
     }
 
+    public static Icon createEditIcon(Color color) {
+        int s = 16;
+        BufferedImage img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = img.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(color != null ? color : new Color(0x3B82F6));
+
+        // Draw a simple pencil icon
+        // Body
+        g2.rotate(Math.toRadians(45), s / 2.0, s / 2.0);
+        g2.fillRect(6, 3, 4, 8);
+        // Tip
+        int[] xPoints = { 6, 8, 10 };
+        int[] yPoints = { 3, 0, 3 };
+        g2.fillPolygon(xPoints, yPoints, 3);
+        // Eraser
+        g2.fillRect(6, 12, 4, 2);
+
+        g2.dispose();
+        return new ImageIcon(img);
+    }
+
     public static ImageIcon getIcon(String path, int width, int height) {
         try {
             if (path == null || path.isBlank())

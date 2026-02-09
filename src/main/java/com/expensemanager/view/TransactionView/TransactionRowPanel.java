@@ -25,12 +25,14 @@ public class TransactionRowPanel extends JPanel {
     public static final String DEFAULT_CATEGORY_ICON = "src/main/java/com/expensemanager/img/category/others.png";
 
     public TransactionRowPanel(String iconPath, Color iconBgColor, String note, String wallet,
-            long amount, String timeHhmm) {
-        this(iconPath, iconBgColor, note, null, wallet, amount, timeHhmm);
+            long amount, String timeHhmm, java.awt.event.ActionListener onEdit,
+            java.awt.event.ActionListener onDelete) {
+        this(iconPath, iconBgColor, note, null, wallet, amount, timeHhmm, onEdit, onDelete);
     }
 
     public TransactionRowPanel(String iconPath, Color iconBgColor, String note, String categoryName, String wallet,
-            long amount, String timeHhmm) {
+            long amount, String timeHhmm, java.awt.event.ActionListener onEdit,
+            java.awt.event.ActionListener onDelete) {
         setLayout(new BorderLayout(12, 0));
         setBorder(BorderFactory.createEmptyBorder(ROW_PADDING, 16, ROW_PADDING, 16));
         setOpaque(false);
@@ -72,19 +74,98 @@ public class TransactionRowPanel extends JPanel {
         mid.add(chipsRow, BorderLayout.CENTER);
         add(mid, BorderLayout.CENTER);
 
-        JPanel right = new JPanel(new BorderLayout(0, 4));
-        right.setOpaque(false);
+        // Right side containing Text + Edit Button
+        JPanel rightGroup = new JPanel(new GridBagLayout());
+        rightGroup.setOpaque(false);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.anchor = GridBagConstraints.EAST;
+        gbc.weightx = 1.0;
+
+        // Text Panel (Amount + Time)
+        JPanel textPanel = new JPanel(new BorderLayout(0, 4));
+        textPanel.setOpaque(false);
+
         JLabel amountLbl = new JLabel(CurrencyUtil.formatSigned(amount));
         amountLbl.setFont(amountLbl.getFont().deriveFont(Font.BOLD, 14f));
         amountLbl.setForeground(amount < 0 ? EXPENSE_COLOR : INCOME_COLOR);
         amountLbl.setHorizontalAlignment(SwingConstants.RIGHT);
-        right.add(amountLbl, BorderLayout.NORTH);
+        textPanel.add(amountLbl, BorderLayout.NORTH);
+
         JLabel timeLbl = new JLabel(timeHhmm != null ? timeHhmm : "");
         timeLbl.setFont(timeLbl.getFont().deriveFont(12f));
         timeLbl.setForeground(WALLET_COLOR);
         timeLbl.setHorizontalAlignment(SwingConstants.RIGHT);
-        right.add(timeLbl, BorderLayout.CENTER);
-        add(right, BorderLayout.EAST);
+        textPanel.add(timeLbl, BorderLayout.CENTER);
+
+        rightGroup.add(textPanel, gbc);
+
+        // Edit button
+        if (onEdit != null) {
+            gbc.gridx = 1;
+            gbc.weightx = 0;
+            gbc.insets = new Insets(0, 12, 0, 0); // Gap
+
+            JButton editBtn = new JButton() {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    if (getModel().isRollover()) {
+                        g2.setColor(new Color(0xBAE6FD)); // Darker hover
+                    } else {
+                        g2.setColor(new Color(0xE0F2FE)); // Light blue
+                    }
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12); // Rounded
+                    g2.dispose();
+                    super.paintComponent(g);
+                }
+            };
+            editBtn.setIcon(StyledComponents.createEditIcon(new Color(0x0284C7)));
+            editBtn.setBorderPainted(false);
+            editBtn.setContentAreaFilled(false);
+            editBtn.setFocusPainted(false);
+            editBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            editBtn.setPreferredSize(new Dimension(28, 28)); // Small square
+            editBtn.addActionListener(onEdit);
+
+            rightGroup.add(editBtn, gbc);
+        }
+
+        // Delete button
+        if (onDelete != null) {
+            gbc.gridx = 2;
+            gbc.insets = new Insets(0, 8, 0, 0); // Gap
+
+            JButton delBtn = new JButton("X") {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    if (getModel().isRollover()) {
+                        g2.setColor(new Color(0xFEE2E2)); // Light red hover
+                    } else {
+                        g2.setColor(new Color(0xFFF1F2)); // Very light red
+                    }
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                    g2.dispose();
+                    super.paintComponent(g);
+                }
+            };
+            delBtn.setForeground(new Color(0xB91C1C)); // Red text
+            delBtn.setFont(delBtn.getFont().deriveFont(Font.BOLD, 12f));
+            delBtn.setBorderPainted(false);
+            delBtn.setContentAreaFilled(false);
+            delBtn.setFocusPainted(false);
+            delBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            delBtn.setPreferredSize(new Dimension(28, 28)); // small square-ish
+            delBtn.addActionListener(onDelete);
+
+            rightGroup.add(delBtn, gbc);
+        }
+
+        add(rightGroup, BorderLayout.EAST);
     }
 
     private JComponent createChip(String text, Color bgColor, Color fgColor) {

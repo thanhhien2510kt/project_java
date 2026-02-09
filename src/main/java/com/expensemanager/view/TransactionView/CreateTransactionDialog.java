@@ -1,6 +1,7 @@
 package com.expensemanager.view.TransactionView;
 
 import com.expensemanager.util.CurrencyUtil;
+import java.time.Instant;
 import com.expensemanager.model.Category;
 import com.expensemanager.model.Transaction;
 import com.expensemanager.model.WalletType;
@@ -33,6 +34,8 @@ public class CreateTransactionDialog extends JDialog {
     private JComboBox<String> walletCombo;
     private JTextField noteF;
 
+    private Transaction transactionToEdit;
+
     private Map<String, CategoryItemPanel> categoryPanels;
     private CategoryItemPanel selectedCategoryPanel;
     private JPanel categoryGridPanel;
@@ -43,8 +46,13 @@ public class CreateTransactionDialog extends JDialog {
     private static final Color INCOME_COLOR = new Color(0x00A63E);
 
     public CreateTransactionDialog(MainFrame main, TransactionDialogListener listener) {
-        super(main, "Create Transaction", true);
+        this(main, listener, null);
+    }
+
+    public CreateTransactionDialog(MainFrame main, TransactionDialogListener listener, Transaction transactionToEdit) {
+        super(main, transactionToEdit != null ? "Edit Transaction" : "Create Transaction", true);
         this.listener = listener;
+        this.transactionToEdit = transactionToEdit;
         this.categoryPanels = new HashMap<>();
         this.walletTypes = listener.getWalletTypes();
 
@@ -149,6 +157,55 @@ public class CreateTransactionDialog extends JDialog {
         expenseBtn.setSelected(true);
         updateAmountColor();
         refillCategories();
+
+        if (transactionToEdit != null) {
+            setupEditMode();
+        }
+    }
+
+    private void setupEditMode() {
+        amountF.setText(String.valueOf(Math.abs(transactionToEdit.getAmount())));
+
+        if ("expense".equals(transactionToEdit.getType())) {
+            expenseBtn.setSelected(true);
+        } else {
+            incomeBtn.setSelected(true);
+        }
+        updateAmountColor();
+        refillCategories(); // Refill to show correct categories for type
+
+        // Select category
+        String catId = transactionToEdit.getCategoryId();
+        if (categoryPanels.containsKey(catId)) {
+            CategoryItemPanel panel = categoryPanels.get(catId);
+            if (panel != null) {
+                panel.setSelected(true);
+                selectedCategoryPanel = panel;
+            }
+        }
+
+        // Wallet
+        String wallet = transactionToEdit.getWalletType();
+        for (int i = 0; i < walletTypes.size(); i++) {
+            if (walletTypes.get(i).getName().equals(wallet)) {
+                walletCombo.setSelectedIndex(i);
+                break;
+            }
+        }
+
+        // Date & Time
+        datePicker.setDate(
+                Date.from(transactionToEdit.getTransactionDate().atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        if (transactionToEdit.getTransactionTime() != null) {
+            // Create a dummy date with the time
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            c.set(java.util.Calendar.HOUR_OF_DAY, transactionToEdit.getTransactionTime().getHour());
+            c.set(java.util.Calendar.MINUTE, transactionToEdit.getTransactionTime().getMinute());
+            timePicker.setTime(c.getTime());
+        }
+
+        // Note
+        noteF.setText(transactionToEdit.getNote());
     }
 
     private JPanel createTypeTogglePanel() {
@@ -316,8 +373,18 @@ public class CreateTransactionDialog extends JDialog {
         tx.setTransactionTime(t);
         tx.setMonthKey(MonthKeyUtil.of(d));
 
+        if (transactionToEdit != null) {
+            tx.setId(transactionToEdit.getId());
+            tx.setCreatedAt(transactionToEdit.getCreatedAt());
+            tx.setUpdatedAt(Instant.now());
+        }
+
         try {
-            listener.onTransactionCreated(tx);
+            if (transactionToEdit != null) {
+                listener.onTransactionUpdated(tx);
+            } else {
+                listener.onTransactionCreated(tx);
+            }
             listener.onRefreshRequired();
             dispose();
         } catch (Exception ex) {

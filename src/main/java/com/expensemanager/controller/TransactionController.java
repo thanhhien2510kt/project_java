@@ -21,6 +21,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import java.awt.Color;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -69,6 +70,10 @@ public class TransactionController implements TransactionDialogListener {
         new CreateTransactionDialog(view.getMain(), this).setVisible(true);
     }
 
+    public void openEditTransaction(Transaction t) {
+        new CreateTransactionDialog(view.getMain(), this, t).setVisible(true);
+    }
+
     public List<Category> getAllCategories() {
         return categoryService.getAllCategories();
     }
@@ -86,6 +91,16 @@ public class TransactionController implements TransactionDialogListener {
     @Override
     public void onTransactionCreated(Transaction transaction) throws Exception {
         transactionService.createTransaction(transaction);
+    }
+
+    @Override
+    public void onTransactionUpdated(Transaction transaction) throws Exception {
+        transactionService.updateTransaction(transaction);
+    }
+
+    @Override
+    public void onTransactionDeleted(String transactionId) throws Exception {
+        transactionService.deleteTransaction(transactionId);
     }
 
     @Override
@@ -145,6 +160,19 @@ public class TransactionController implements TransactionDialogListener {
         listPanel.add(header, "growx");
     }
 
+    private void onDeleteTransaction(Transaction t) {
+        int confirm = JOptionPane.showConfirmDialog(view, "Are you sure you want to delete this transaction?",
+                "Confirm Delete", JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                onTransactionDeleted(t.getId());
+                onRefreshRequired();
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(view, "Failed to delete: " + e.getMessage());
+            }
+        }
+    }
+
     private void addTransactionRow(Transaction t, Category cat) {
         String note = t.getNote() != null && !t.getNote().isBlank() ? t.getNote() : "(No note)";
         String wallet = toWalletDisplay(t.getWalletType());
@@ -163,7 +191,9 @@ public class TransactionController implements TransactionDialogListener {
             iconPath = TransactionRowPanel.DEFAULT_CATEGORY_ICON;
         }
 
-        TransactionRowPanel row = new TransactionRowPanel(iconPath, iconBg, note, categoryName, wallet, amount, time);
+        TransactionRowPanel row = new TransactionRowPanel(iconPath, iconBg, note, categoryName, wallet, amount, time,
+                e -> openEditTransaction(t),
+                e -> onDeleteTransaction(t)); // Pass delete handler
         listPanel.add(row, "growx");
     }
 

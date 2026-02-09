@@ -88,6 +88,16 @@ public class DashboardController implements TransactionDialogListener {
     }
 
     @Override
+    public void onTransactionUpdated(Transaction transaction) throws Exception {
+        transactionService.updateTransaction(transaction);
+    }
+
+    @Override
+    public void onTransactionDeleted(String transactionId) throws Exception {
+        transactionService.deleteTransaction(transactionId);
+    }
+
+    @Override
     public void onRefreshRequired() {
         MainFrame main = view.getMain();
         main.refreshDashboard();

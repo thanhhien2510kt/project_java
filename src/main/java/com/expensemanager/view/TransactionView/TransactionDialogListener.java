@@ -14,5 +14,9 @@ public interface TransactionDialogListener {
 
     void onTransactionCreated(Transaction transaction) throws Exception;
 
+    void onTransactionUpdated(Transaction transaction) throws Exception;
+
+    void onTransactionDeleted(String transactionId) throws Exception;
+
     void onRefreshRequired();
 }
