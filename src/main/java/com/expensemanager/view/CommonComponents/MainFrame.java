@@ -3,6 +3,7 @@ package com.expensemanager.view.CommonComponents;
 import com.expensemanager.view.TransactionView.TransactionView;
 import com.expensemanager.view.DashboardView.DashboardView;
 import com.expensemanager.view.BudgetView.BudgetView;
+import com.expensemanager.view.PlanningView.PlanningView;
 import net.miginfocom.swing.MigLayout;
 
 import javax.swing.*;
@@ -19,6 +20,7 @@ public class MainFrame extends JFrame {
     private final DashboardView dashboardView;
     private final TransactionView transactionsView;
     private final BudgetView budgetView;
+    private final PlanningView planningView;
     private final List<JPanel> cardWrappers = new ArrayList<>();
     private final List<SidebarButton> navButtons = new ArrayList<>();
     private final ButtonGroup navGroup = new ButtonGroup();
@@ -42,6 +44,9 @@ public class MainFrame extends JFrame {
         cards.add(createCardWrapper(transactionsView), "Transactions");
         cards.add(createCardWrapper(budgetView), "Budget");
 
+        planningView = new PlanningView(this);
+        cards.add(createCardWrapper(planningView), "Planning");
+
         northPanel = new JPanel(new BorderLayout());
         JLabel title = new JLabel("Expense Manager");
         title.setFont(title.getFont().deriveFont(18f));
@@ -53,6 +58,7 @@ public class MainFrame extends JFrame {
         westPanel = new JPanel(new MigLayout("wrap 1, insets 20 10 20 10, gapy 15", "fill, grow"));
         westPanel.add(createNavButton("Dashboard", "Dashboard"), "h 48!");
         westPanel.add(createNavButton("Transactions", "Transactions"), "h 48!");
+        westPanel.add(createNavButton("Planning", "Planning"), "h 48!"); // Planned Transactions
         westPanel.add(createNavButton("Budget", "Budget"), "h 48!");
 
         westWrap = new JPanel(new BorderLayout());
@@ -127,6 +133,8 @@ public class MainFrame extends JFrame {
                 return "dashboard.png";
             case "Transactions":
                 return "transactions.png";
+            case "Planning":
+                return "budget.png"; // reusing icon or use a specific one if available
             case "Budget":
                 return "budget.png";
             default:
@@ -154,6 +162,9 @@ public class MainFrame extends JFrame {
             case "Budget":
                 budgetView.onShown();
                 break;
+            case "Planning":
+                planningView.refresh();
+                break;
             // Dashboard is already refreshed above
         }
     }
@@ -168,5 +179,9 @@ public class MainFrame extends JFrame {
 
     public void refreshBudget() {
         budgetView.refresh();
+    }
+
+    public void refreshPlanning() {
+        planningView.refresh();
     }
 }
